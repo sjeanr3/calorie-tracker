@@ -1,0 +1,201 @@
+/* styles.css — mobile-first: written for phones, then it just centers on a big screen. */
+
+:root {
+  --bg: #f6f7f5;
+  --card: #ffffff;
+  --text: #1b1f1c;
+  --muted: #6b736d;
+  --line: #e3e6e2;
+  --green: #16a34a;
+  --green-dark: #15803d;
+  --red: #dc2626;
+  --radius: 16px;
+  --tap: 52px; /* minimum height for anything you tap */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111412;
+    --card: #1b1f1c;
+    --text: #f1f4f1;
+    --muted: #9aa39c;
+    --line: #2b312c;
+    --green: #22c55e;
+    --green-dark: #16a34a;
+    --red: #f87171;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+/* Each screen: centered column, with room at the bottom for the big button. */
+.view {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));
+}
+
+h1 { font-size: 28px; margin: 0; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 24px 0 8px; }
+
+.muted { color: var(--muted); margin: 0; }
+.small { font-size: 14px; }
+.status { padding: 12px 4px; }
+
+a { color: var(--green-dark); }
+
+/* ----- Top bar ----- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* ----- Buttons ----- */
+button, select, input { font: inherit; color: inherit; }
+
+.btn, .back-btn, .icon-btn, .fab {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.btn {
+  padding: 0 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+
+.back-btn {
+  background: none;
+  color: var(--green-dark);
+  font-weight: 600;
+  padding: 0 12px 0 0;
+}
+
+.icon-btn {
+  min-width: var(--tap);
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 20px;
+}
+.icon-btn.danger { color: var(--muted); font-size: 18px; background: none; border: 0; }
+
+/* Big green button pinned to the bottom of the screen */
+.fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 32px), 488px);
+  min-height: 60px;
+  background: var(--green);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+.fab:active, .btn.primary:active { background: var(--green-dark); }
+
+/* ----- Cards ----- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+label { display: block; font-weight: 600; margin-bottom: 8px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 18px; /* 16px+ stops iPhone from zooming in on focus */
+}
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* ----- Today summary ----- */
+.summary-numbers { display: flex; align-items: baseline; gap: 8px; }
+.big { font-size: 56px; font-weight: 800; line-height: 1; }
+
+.bar { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; margin: 14px 0 10px; }
+.bar-fill { height: 100%; width: 0; background: var(--green); border-radius: 7px; transition: width .3s; }
+.bar-fill.over { background: var(--red); }
+.remaining { margin: 0; font-weight: 600; }
+.remaining.over { color: var(--red); }
+
+/* ----- Lists ----- */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 8px 8px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+}
+button.row { cursor: pointer; padding-right: 16px; }
+button.row:active { background: var(--bg); }
+
+.row-info { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; overflow-wrap: anywhere; }
+.row-kcal { font-weight: 700; white-space: nowrap; text-align: right; }
+.row-kcal.small { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.empty { color: var(--muted); text-align: center; padding: 24px 0; }
+
+/* ----- Search ----- */
+.search-form { display: flex; gap: 8px; }
+
+/* ----- Serving screen ----- */
+.food-name { font-size: 22px; text-transform: none; letter-spacing: 0; color: var(--text); margin: 0 0 4px; }
+.amount-row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.live-kcal { margin-top: 16px; font-size: 48px; font-weight: 800; }
+.live-kcal .muted { font-size: 20px; font-weight: 600; }
+
+/* ----- Toast message ----- */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(16px + env(safe-area-inset-top));
+  transform: translate(-50%, -20px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

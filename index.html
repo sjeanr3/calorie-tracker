@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calorie Tracker</title>
+  <meta name="theme-color" content="#16a34a">
+  <meta name="description" content="A simple personal calorie tracker.">
+
+  <!-- These make it installable and look right on iPhone/Android -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Calories">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ========== SCREEN 1: TODAY ========== -->
+  <main id="view-today" class="view">
+    <header class="topbar">
+      <div>
+        <h1>Today</h1>
+        <p id="today-date" class="muted"></p>
+      </div>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙️</button>
+    </header>
+
+    <section class="card summary">
+      <div class="summary-numbers">
+        <span id="total-kcal" class="big">0</span>
+        <span class="muted">/ <span id="goal-kcal">2000</span> kcal</span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Calories toward daily goal">
+        <div id="bar-fill" class="bar-fill"></div>
+      </div>
+      <p id="remaining" class="remaining"></p>
+    </section>
+
+    <section>
+      <h2>Logged foods</h2>
+      <ul id="log-list" class="list"></ul>
+      <p id="log-empty" class="empty">Nothing logged yet. Tap “Add food” to start.</p>
+    </section>
+
+    <button id="btn-add" class="fab">＋ Add food</button>
+  </main>
+
+  <!-- ========== SCREEN 2: SEARCH ========== -->
+  <main id="view-search" class="view" hidden>
+    <header class="topbar">
+      <button class="back-btn" data-go="today">← Back</button>
+      <h1>Add food</h1>
+    </header>
+
+    <form id="search-form" class="search-form">
+      <input id="search-input" type="search" placeholder="e.g. banana, greek yogurt…"
+             autocomplete="off" enterkeyhint="search" aria-label="Search foods">
+      <button type="submit" class="btn primary">Search</button>
+    </form>
+
+    <p id="search-status" class="muted status"></p>
+    <ul id="search-results" class="list"></ul>
+  </main>
+
+  <!-- ========== SCREEN 3: SERVING SIZE ========== -->
+  <main id="view-detail" class="view" hidden>
+    <header class="topbar">
+      <button class="back-btn" data-go="search">← Results</button>
+      <h1>Serving</h1>
+    </header>
+
+    <section class="card">
+      <h2 id="detail-name" class="food-name"></h2>
+      <p id="detail-brand" class="muted"></p>
+      <p id="detail-per100" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <label for="detail-amount">How much did you have?</label>
+      <div class="amount-row">
+        <input id="detail-amount" type="number" inputmode="decimal" min="0" step="any" value="100">
+        <select id="detail-unit" aria-label="Unit"></select>
+      </div>
+      <p class="muted small" id="detail-grams"></p>
+      <div class="live-kcal"><span id="detail-kcal">0</span> <span class="muted">kcal</span></div>
+    </section>
+
+    <button id="btn-confirm-add" class="fab">Add to today</button>
+  </main>
+
+  <!-- ========== SCREEN 4: SETTINGS ========== -->
+  <main id="view-settings" class="view" hidden>
+    <header class="topbar">
+      <button class="back-btn" data-go="today">← Back</button>
+      <h1>Settings</h1>
+    </header>
+
+    <section class="card">
+      <label for="goal-input">Daily calorie goal</label>
+      <input id="goal-input" type="number" inputmode="numeric" min="0" step="10">
+    </section>
+
+    <section class="card">
+      <label for="key-input">USDA API key</label>
+      <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="muted small">
+        Stored only on this device. Get a free key at
+        <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener">fdc.nal.usda.gov</a>.
+      </p>
+    </section>
+
+    <section class="card">
+      <label>Backup</label>
+      <p class="muted small">Your data lives only in this browser. Download a copy now and then.</p>
+      <button id="btn-export" class="btn">Export backup (JSON)</button>
+    </section>
+
+    <button id="btn-save-settings" class="fab">Save settings</button>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
