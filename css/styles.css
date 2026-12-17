@@ -183,6 +183,9 @@ button.row:active { background: var(--bg); }
 .live-kcal { margin-top: 16px; font-size: 48px; font-weight: 800; }
 .live-kcal .muted { font-size: 20px; font-weight: 600; }
 
+.edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn.danger-btn { color: var(--red); }
+
 /* ----- Toast message ----- */
 .toast {
   position: fixed;

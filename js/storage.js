@@ -49,6 +49,13 @@ export function addEntry(entry, day = dateKey()) {
   return full;
 }
 
+// Change some fields of an existing entry (used when editing).
+export function updateEntry(id, patch, day = dateKey()) {
+  const log = read(KEYS.log, {});
+  log[day] = (log[day] || []).map((e) => (e.id === id ? { ...e, ...patch } : e));
+  write(KEYS.log, log);
+}
+
 export function removeEntry(id, day = dateKey()) {
   const log = read(KEYS.log, {});
   log[day] = (log[day] || []).filter((e) => e.id !== id);

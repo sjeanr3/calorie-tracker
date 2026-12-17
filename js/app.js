@@ -60,17 +60,14 @@ function renderToday() {
   const list = $('log-list');
   list.replaceChildren();
   for (const e of entries) {
-    const li = el('li', 'row');
+    // The whole row is a button: tap it to edit, swap or delete the entry.
+    const li = el('li');
+    const btn = el('button', 'row result');
     const info = el('div', 'row-info');
     info.append(el('div', 'row-title', e.name), el('div', 'muted small', e.amountText));
-    const kcal = el('div', 'row-kcal', `${e.kcal}`);
-    const del = el('button', 'icon-btn danger', '✕');
-    del.setAttribute('aria-label', `Remove ${e.name}`);
-    del.addEventListener('click', () => {
-      store.removeEntry(e.id);
-      renderToday();
-    });
-    li.append(info, kcal, del);
+    btn.append(info, el('div', 'row-kcal', `${e.kcal}`));
+    btn.addEventListener('click', () => openEdit(e));
+    li.append(btn);
     list.append(li);
   }
   $('log-empty').hidden = entries.length > 0;
@@ -118,18 +115,55 @@ $('search-form').addEventListener('submit', async (event) => {
     info.append(el('div', 'row-title', food.name));
     if (food.brand) info.append(el('div', 'muted small', food.brand));
     btn.append(info, el('div', 'row-kcal small', `${Math.round(food.kcal100)} kcal/100g`));
-    btn.addEventListener('click', () => openDetail(results[i]));
+    btn.addEventListener('click', () => pickFood(results[i]));
     li.append(btn);
     list.append(li);
   });
 });
 
 // ---------- DETAIL (serving size) screen ----------
+// One screen, used three ways:
+//   "add"  – logging a new food
+//   "edit" – changing a food that is already logged (amount, swap, delete)
+// Swapping a food = pick a different food from search while still in "edit".
 
-let current = null; // the food being added
+let current = null;    // the food on screen: { name, brand, kcal100, serving, fdcId }
+let mode = 'add';      // 'add' | 'edit'
+let editing = null;    // the logged entry being edited (edit mode)
+let swapping = false;  // true while choosing a replacement food from search
+let swapped = false;   // true once a replacement was picked (not saved yet)
 
-function openDetail(food) {
+// A tap on a search result: either start adding it, or use it as the replacement.
+function pickFood(food) {
+  if (swapping) {
+    swapping = false;
+    swapped = true;
+    // Keep the same weight; the user can adjust it before saving.
+    openDetail(food, { mode: 'edit', amount: editing.grams, unit: 'g' });
+  } else {
+    openDetail(food, { mode: 'add' });
+  }
+}
+
+// Open the editor for an entry that is already in today's log.
+function openEdit(entry) {
+  editing = entry;
+  swapping = false;
+  swapped = false;
+  // Entries logged before this version don't store calories-per-100g; work it out.
+  const kcal100 = entry.kcal100 ?? (entry.grams > 0 ? (entry.kcal / entry.grams) * 100 : 0);
+  const food = { fdcId: entry.fdcId, name: entry.name, brand: entry.brand || '', kcal100, serving: entry.serving || null };
+  const useServing = entry.unit === 'serving' && food.serving;
+  openDetail(food, {
+    mode: 'edit',
+    amount: useServing ? entry.amount : entry.grams,
+    unit: useServing ? 'serving' : 'g',
+  });
+}
+
+function openDetail(food, opts = {}) {
   current = food;
+  mode = opts.mode || 'add';
   $('detail-name').textContent = food.name;
   $('detail-brand').textContent = food.brand;
   $('detail-per100').textContent = `${Math.round(food.kcal100)} kcal per 100 g`;
@@ -137,14 +171,23 @@ function openDetail(food) {
   // Unit choices: grams always; "serving" only if the food has a labeled serving.
   const unit = $('detail-unit');
   unit.replaceChildren(new Option('grams (g)', 'g'));
-  if (food.serving) {
-    unit.append(new Option(`serving (${food.serving.label})`, 'serving'));
+  if (food.serving) unit.append(new Option(`serving (${food.serving.label})`, 'serving'));
+
+  if (opts.amount !== undefined) {
+    unit.value = opts.unit;
+    $('detail-amount').value = Math.round(opts.amount * 100) / 100;
+  } else if (food.serving) {
     unit.value = 'serving';
     $('detail-amount').value = 1;
   } else {
     unit.value = 'g';
     $('detail-amount').value = 100;
   }
+
+  const editMode = mode === 'edit';
+  $('detail-title').textContent = editMode ? 'Edit entry' : 'Serving';
+  $('btn-confirm-add').textContent = editMode ? 'Save changes' : 'Add to today';
+  $('edit-actions').hidden = !editMode;
   updateDetail();
   show('detail');
 }
@@ -170,27 +213,73 @@ $('detail-unit').addEventListener('change', () => {
   updateDetail();
 });
 
-$('btn-confirm-add').addEventListener('click', () => {
-  const grams = currentGrams();
-  if (!(grams > 0)) {
-    toast('Enter an amount first');
-    return;
+// Back: while adding → search results. While editing → back to Today
+// (or to search if we're in the middle of swapping the food).
+$('detail-back').addEventListener('click', () => {
+  if (mode === 'add') {
+    show('search');
+  } else if (swapped) {
+    show('search'); // a replacement was picked but not saved yet
+  } else {
+    renderToday();
+    show('today');
   }
+});
+
+// The fields that describe an entry. We save kcal100 + serving so it can be edited again later.
+function entryFields() {
+  const grams = currentGrams();
   const amount = parseFloat($('detail-amount').value);
   const unit = $('detail-unit').value;
   const amountText = unit === 'serving'
     ? `${amount} serving${amount === 1 ? '' : 's'} · ${current.serving.label} each · ${Math.round(grams)} g`
     : `${amount} g`;
-
-  // We save the calories at this moment, so history never changes later.
-  store.addEntry({
+  return {
     fdcId: current.fdcId,
     name: current.name,
+    brand: current.brand || '',
+    kcal100: current.kcal100,
+    serving: current.serving || null,
+    amount,
+    unit,
     amountText,
     grams,
+    // We save the calories at this moment, so history never changes later.
     kcal: caloriesFor(current.kcal100, grams),
-  });
-  toast('Added ✓');
+  };
+}
+
+$('btn-confirm-add').addEventListener('click', () => {
+  if (!(currentGrams() > 0)) {
+    toast('Enter an amount first');
+    return;
+  }
+  if (mode === 'edit') {
+    store.updateEntry(editing.id, entryFields());
+    toast('Saved ✓');
+  } else {
+    store.addEntry(entryFields());
+    toast('Added ✓');
+  }
+  editing = null;
+  renderToday();
+  show('today');
+});
+
+$('btn-swap').addEventListener('click', () => {
+  swapping = true;
+  $('search-input').value = '';
+  $('search-results').replaceChildren();
+  $('search-status').textContent = `Search for the food to use instead of “${editing.name}”.`;
+  show('search');
+  $('search-input').focus();
+});
+
+$('btn-delete-entry').addEventListener('click', () => {
+  if (!confirm(`Delete “${editing.name}” from today?`)) return;
+  store.removeEntry(editing.id);
+  editing = null;
+  toast('Deleted');
   renderToday();
   show('today');
 });
@@ -233,7 +322,11 @@ $('btn-settings').addEventListener('click', openSettings);
 // Buttons with data-go="today" / "search" go to that screen.
 for (const btn of document.querySelectorAll('[data-go]')) {
   btn.addEventListener('click', () => {
-    if (btn.dataset.go === 'today') renderToday();
+    if (btn.dataset.go === 'today') {
+      swapping = false;
+      editing = null;
+      renderToday();
+    }
     show(btn.dataset.go);
   });
 }

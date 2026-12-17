@@ -69,8 +69,8 @@
   <!-- ========== SCREEN 3: SERVING SIZE ========== -->
   <main id="view-detail" class="view" hidden>
     <header class="topbar">
-      <button class="back-btn" data-go="search">← Results</button>
-      <h1>Serving</h1>
+      <button id="detail-back" class="back-btn">← Back</button>
+      <h1 id="detail-title">Serving</h1>
     </header>
 
     <section class="card">
@@ -87,6 +87,12 @@
       </div>
       <p class="muted small" id="detail-grams"></p>
       <div class="live-kcal"><span id="detail-kcal">0</span> <span class="muted">kcal</span></div>
+    </section>
+
+    <!-- Only shown when editing an entry that is already logged -->
+    <section id="edit-actions" class="edit-actions" hidden>
+      <button id="btn-swap" class="btn">Swap food</button>
+      <button id="btn-delete-entry" class="btn danger-btn">Delete entry</button>
     </section>
 
     <button id="btn-confirm-add" class="fab">Add to today</button>

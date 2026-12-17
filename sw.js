@@ -4,7 +4,7 @@
 // It deliberately does NOT touch USDA API requests (those need the network).
 
 // Bump this number whenever you change any app file, so phones fetch the new version.
-const CACHE = 'calorie-tracker-v1';
+const CACHE = 'calorie-tracker-v2';
 
 const FILES = [
   './',
